@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install deps
-        run: pip install PySide6 zhdate pyinstaller
+        run: pip install -r requirements.txt
       - name: Generate icon
         run: |
           mkdir -p icon.iconset

@@ -1,10 +1,12 @@
-# Cirrus CI 备用通道：Apple Silicon 原生构建（GitHub macOS 主机拥挤时的保险）
-task:
+# Cirrus CI 备用通道：GitHub macOS 主机拥挤时的保险
+# arm64 原生 + Intel（Rosetta 交叉）双构建
+
+arm64_task:
   name: build-mac-apple-silicon
   macos_instance:
     image: ghcr.io/cirruslabs/macos-runner:sonoma
   install_script:
-    - pip3 install PySide6 zhdate pyinstaller
+    - pip3 install -r requirements.txt
   icon_script:
     - mkdir -p icon.iconset
     - for s in 16 32 64 128 256 512; do sips -z $s $s icon.png --out "icon.iconset/icon_${s}x${s}.png" >/dev/null; done
@@ -17,3 +19,25 @@ task:
     - ls -la XiaoNuan-apple-silicon.zip
   artifacts:
     path: XiaoNuan-apple-silicon.zip
+
+intel_task:
+  name: build-mac-intel
+  macos_instance:
+    image: ghcr.io/cirruslabs/macos-runner:sonoma
+  install_script:
+    - softwareupdate --install-rosetta --agree-to-license || true
+    - curl -sL -o python.pkg https://www.python.org/ftp/python/3.12.8/python-3.12.8-macos11.pkg
+    - sudo installer -pkg python.pkg -target /
+    - arch -x86_64 /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12 -m pip install -r requirements.txt
+  icon_script:
+    - mkdir -p icon.iconset
+    - for s in 16 32 64 128 256 512; do sips -z $s $s icon.png --out "icon.iconset/icon_${s}x${s}.png" >/dev/null; done
+    - for s in 32 64 256 512; do cp "icon.iconset/icon_${s}x${s}.png" "icon.iconset/icon_$((s/2))x$((s/2))@2x.png"; done
+    - iconutil -c icns icon.iconset -o icon.icns
+  build_script:
+    - arch -x86_64 /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12 -m PyInstaller --noconfirm --clean --onefile --windowed --name XiaoNuan --icon icon.icns --add-data "assets:assets" main.py
+    - codesign --force --deep --sign - dist/XiaoNuan.app || true
+    - ditto -c -k --keepParent dist/XiaoNuan.app XiaoNuan-intel.zip
+    - ls -la XiaoNuan-intel.zip
+  artifacts:
+    path: XiaoNuan-intel.zip
