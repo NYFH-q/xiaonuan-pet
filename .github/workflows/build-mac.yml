@@ -3,14 +3,8 @@ on: workflow_dispatch
 
 jobs:
   build:
-    strategy:
-      matrix:
-        include:
-          - os: macos-15-intel
-            chip: intel
-          - os: macos-15
-            chip: apple-silicon
-    runs-on: ${{ matrix.os }}
+    # Intel 版通吃两种 Mac（M 芯片经 Rosetta 2 运行）；ARM 池常年被取消，只保留 Intel
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,8 +24,8 @@ jobs:
             --name XiaoNuan --icon icon.icns \
             --add-data "assets:assets" main.py
           codesign --force --deep --sign - dist/XiaoNuan.app || true
-          ditto -c -k --keepParent dist/XiaoNuan.app dist/XiaoNuan-${{ matrix.chip }}.zip
+          ditto -c -k --keepParent dist/XiaoNuan.app dist/XiaoNuan-intel.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: XiaoNuan-mac-${{ matrix.chip }}
-          path: dist/XiaoNuan-${{ matrix.chip }}.zip
+          name: XiaoNuan-mac-intel
+          path: dist/XiaoNuan-intel.zip

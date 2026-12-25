@@ -14,3 +14,4 @@ icon.icns
 Mac构建包/
 Mac构建包.zip
 .venv*/
+mac_artifacts/

@@ -65,12 +65,15 @@ def config_path():
     if sys.platform == "darwin" and getattr(sys, "frozen", False):
         # exe_dir = XiaoNuan.app/Contents/MacOS → 上三级 = .app 所在文件夹
         parent = os.path.abspath(os.path.join(exe_dir(), "..", "..", ".."))
+        candidate = os.path.join(parent, "config.json")
+        if os.path.exists(candidate):       # 她放的专属配置，优先用
+            return candidate
         try:
             probe = os.path.join(parent, ".write_test")
             with open(probe, "w") as f:
                 f.write("")
             os.remove(probe)
-            return os.path.join(parent, "config.json")
+            return candidate
         except OSError:
             pass
         d = os.path.join(os.path.expanduser("~"), "Library", "Application Support", APP_NAME)
