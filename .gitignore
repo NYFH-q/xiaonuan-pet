@@ -1,0 +1,16 @@
+__pycache__/
+build/
+dist/
+*.spec
+config.json
+preview.png
+test_*.png
+debug_*.png
+icon.ico
+icon_small.*
+icon.iconset/
+icon.icns
+小暖_交付包/
+Mac构建包/
+Mac构建包.zip
+.venv*/
