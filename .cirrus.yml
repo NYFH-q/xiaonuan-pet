@@ -1,0 +1,19 @@
+# Cirrus CI 备用通道：Apple Silicon 原生构建（GitHub macOS 主机拥挤时的保险）
+task:
+  name: build-mac-apple-silicon
+  macos_instance:
+    image: ghcr.io/cirruslabs/macos-runner:sonoma
+  install_script:
+    - pip3 install PySide6 zhdate pyinstaller
+  icon_script:
+    - mkdir -p icon.iconset
+    - for s in 16 32 64 128 256 512; do sips -z $s $s icon.png --out "icon.iconset/icon_${s}x${s}.png" >/dev/null; done
+    - for s in 32 64 256 512; do cp "icon.iconset/icon_${s}x${s}.png" "icon.iconset/icon_$((s/2))x$((s/2))@2x.png"; done
+    - iconutil -c icns icon.iconset -o icon.icns
+  build_script:
+    - python3 -m PyInstaller --noconfirm --clean --onefile --windowed --name XiaoNuan --icon icon.icns --add-data "assets:assets" main.py
+    - codesign --force --deep --sign - dist/XiaoNuan.app || true
+    - ditto -c -k --keepParent dist/XiaoNuan.app XiaoNuan-apple-silicon.zip
+    - ls -la XiaoNuan-apple-silicon.zip
+  artifacts:
+    path: XiaoNuan-apple-silicon.zip
